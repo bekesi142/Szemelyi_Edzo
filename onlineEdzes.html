@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="hu" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Coaching | Békési Eszter</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Syne', 'sans-serif'],
+                    },
+                    colors: {
+                        'brand-black': '#1a1a1a',
+                        'brand-dark': '#242424',
+                        'brand-beige': '#e3dfd8',
+                        'brand-accent': '#c7a998', 
+                    },
+                    backgroundImage: {
+                        'noise': "url('https://grainy-gradients.vercel.app/noise.svg')",
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            overflow-x: hidden;
+            background-color: #e3dfd8;
+            color: #1a1a1a;
+        }
+
+        /* Noise Overlay */
+        .noise-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            pointer-events: none; z-index: 9998;
+        }
+
+        /* Navbar Transition */
+        .glass-nav {
+            background: rgba(227, 223, 216, 0);
+            transition: all 0.4s ease;
+        }
+        
+        .glass-nav.scrolled {
+            background: rgba(227, 223, 216, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding-top: 1rem !important;
+            padding-bottom: 1rem !important;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* Animations */
+        .reveal-text {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+        }
+        
+        .reveal-text > span {
+            display: inline-block;
+            transform: translateY(100%);
+            opacity: 0;
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-text.visible > span {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        
+        .fade-in-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Blob Animation */
+        .blob {
+            position: absolute;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.6;
+            animation: moveBlob 20s infinite alternate;
+        }
+        @keyframes moveBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, -50px) scale(1.1); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-accent selection:text-white">
+
+    <div class="noise-overlay"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-nav py-6" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <a href="index.html" class="text-xl font-display font-bold tracking-tighter hoverable uppercase z-50 text-white mix-blend-difference">
+                Eszter<span class="text-brand-accent">.</span>Fit
+            </a>
+            
+            <div class="hidden md:flex space-x-10 text-xs font-semibold tracking-widest uppercase text-white mix-blend-difference">
+                <a href="index.html#about" class="hoverable relative group py-2">
+                    Rólam
+                    <span class="absolute bottom-0 left-0 w-0 h-px bg-white transition-all group-hover:w-full"></span>
+                </a>
+                <a href="index.html#services" class="hoverable relative group py-2">
+                    Edzések
+                    <span class="absolute bottom-0 left-0 w-0 h-px bg-white transition-all group-hover:w-full"></span>
+                </a>
+                <a href="portfolio.html" class="hoverable relative group py-2">
+                    Portfólió
+                    <span class="absolute bottom-0 left-0 w-0 h-px bg-white transition-all group-hover:w-full"></span>
+                </a>
+            </div>
+
+            <a href="index.html#contact" class="hidden md:inline-block px-5 py-2 border border-white/50 rounded-full text-[10px] uppercase tracking-widest font-bold text-white hover:bg-white hover:text-brand-black transition-colors hoverable z-50">
+                Kapcsolat
+            </a>
+
+            <!-- Mobile Menu Button -->
+            <button class="md:hidden z-50 text-white mix-blend-difference" id="mobile-menu-btn">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed inset-0 bg-brand-beige z-40 transform translate-x-full transition-transform duration-500 flex flex-col justify-center items-center space-y-8">
+        <button id="close-menu-btn" class="absolute top-6 right-6 p-2">
+            <i data-lucide="x" class="w-8 h-8"></i>
+        </button>
+        <a href="index.html" class="text-3xl font-display font-bold hover:text-brand-accent transition-colors mobile-link">Főoldal</a>
+        <a href="portfolio.html" class="text-3xl font-display font-bold mobile-link">Portfólió</a>
+    </div>
+
+    <!-- Video Hero Section -->
+    <header class="relative h-[80vh] flex items-center justify-center overflow-hidden">
+        <!-- Video Background -->
+        <div class="absolute inset-0 z-0">
+            <!-- Placeholder Video - Cseréld le a sajátodra! -->
+            <video autoplay loop muted playsinline class="w-full h-full object-cover opacity-90">
+                <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4" type="video/mp4">
+            </video>
+            <!-- Overlay Gradient for Readability and seamless transition -->
+            <div class="absolute inset-0 bg-gradient-to-t from-brand-beige via-black/20 to-black/40 z-10"></div>
+        </div>
+
+        <div class="relative z-20 container mx-auto px-6 text-center mt-20">
+            <p class="fade-in-up text-xs md:text-sm uppercase tracking-[0.3em] mb-4 font-bold text-brand-accent drop-shadow-md">
+                Bárhol, Bármikor
+            </p>
+            <h1 class="font-display text-4xl md:text-7xl font-bold leading-tight mb-6 text-white reveal-text drop-shadow-lg">
+                <span>A TE RITMUSOD,</span><br>
+                <span class="italic font-light text-brand-accent">AZ ÉN TERVEM.</span>
+            </h1>
+            
+            <div class="fade-in-up mt-8">
+                <button onclick="document.getElementById('details').scrollIntoView({behavior: 'smooth'})" class="w-12 h-12 rounded-full border border-white/30 flex items-center justify-center mx-auto text-white hover:bg-white hover:text-brand-black transition-all animate-bounce">
+                    <i data-lucide="arrow-down" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Details & Form Section -->
+    <section id="details" class="py-24 px-6 relative overflow-hidden">
+        <!-- Animated Background Blob -->
+        <div class="blob bg-brand-accent w-96 h-96 rounded-full top-20 right-0 opacity-40"></div>
+        
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-start">
+            
+            <!-- Left: Info -->
+            <div class="fade-in-up">
+                <h2 class="font-display text-4xl md:text-5xl font-bold mb-8 text-brand-black">
+                    ONLINE <span class="text-brand-accent italic font-light">COACHING</span>
+                </h2>
+                
+                <div class="space-y-8 text-gray-700 leading-relaxed font-light text-sm md:text-base">
+                    <p class="font-medium text-lg">
+                        Nem laksz a közelben, vagy túl sűrű a napirended a fix időpontokhoz? Az online coaching tökéletes híd a szabadság és a szakmai irányítás között.
+                    </p>
+                    <p>
+                        Ez nem egy előre megírt sablon, amit kiküldök e-mailben. Egy applikáción keresztül folyamatosan kapcsolatban vagyunk. Én tervezem az edzéseidet, te pedig akkor végzed el őket, amikor neked megfelel. Én látom az eredményeidet, és hétről hétre finomhangoljuk a terhelést.
+                    </p>
+                    
+                    <div class="space-y-6 pt-4">
+                        <div class="flex gap-4">
+                            <div class="w-12 h-12 rounded-full bg-white border border-brand-black/10 flex items-center justify-center shrink-0">
+                                <i data-lucide="smartphone" class="w-5 h-5 text-brand-accent"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-lg">Dedikált Applikáció</h4>
+                                <p class="text-sm text-gray-500 mt-1">Minden gyakorlat videóval bemutatva. Kövesd a súlyokat és a fejlődést a telefonodon.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="w-12 h-12 rounded-full bg-white border border-brand-black/10 flex items-center justify-center shrink-0">
+                                <i data-lucide="message-circle" class="w-5 h-5 text-brand-accent"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-lg">Folyamatos Support</h4>
+                                <p class="text-sm text-gray-500 mt-1">Elakadtál? Kérdésed van a technikával kapcsolatban? Chatelünk és videóelemzést küldök.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="w-12 h-12 rounded-full bg-white border border-brand-black/10 flex items-center justify-center shrink-0">
+                                <i data-lucide="calendar-check" class="w-5 h-5 text-brand-accent"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-lg">Heti Check-in</h4>
+                                <p class="text-sm text-gray-500 mt-1">Minden héten átbeszéljük, mi ment jól, mi volt nehéz, és beállítjuk a következő hetet.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Application Form -->
+            <div class="relative fade-in-up" style="transition-delay: 200ms;">
+                <div class="bg-white/60 backdrop-blur-xl p-8 md:p-10 rounded-3xl shadow-xl border border-white/50 relative z-10">
+                    <h3 class="font-display text-2xl font-bold mb-2">Kezdjük el a közös munkát</h3>
+                    <p class="text-gray-500 text-sm mb-8">Töltsd ki az űrlapot, és küldök egy részletes tájékoztatót a csomagokról.</p>
+                    
+                    <form class="space-y-5">
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-widest font-bold mb-2">Teljes Név</label>
+                            <input type="text" class="w-full bg-white/50 border-b border-brand-black/20 py-3 px-2 focus:border-brand-accent focus:bg-white focus:outline-none transition-colors hoverable" placeholder="Békési Eszter">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-widest font-bold mb-2">Email</label>
+                            <input type="email" class="w-full bg-white/50 border-b border-brand-black/20 py-3 px-2 focus:border-brand-accent focus:bg-white focus:outline-none transition-colors hoverable" placeholder="pelda@email.hu">
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-widest font-bold mb-2">Jelenlegi fittségi szint</label>
+                            <select class="w-full bg-white/50 border-b border-brand-black/20 py-3 px-2 focus:border-brand-accent focus:bg-white focus:outline-none transition-colors hoverable text-gray-600">
+                                <option>Kezdő (Most vágnék bele)</option>
+                                <option>Újrakezdő (Volt kihagyás)</option>
+                                <option>Haladó (Rendszeresen edzem)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-widest font-bold mb-2">Célok / Rövid bemutatkozás</label>
+                            <textarea rows="4" class="w-full bg-white/50 border-b border-brand-black/20 py-3 px-2 focus:border-brand-accent focus:bg-white focus:outline-none transition-colors resize-none hoverable" placeholder="Pl.: Szeretnék formálódni, de kevés időm van utazni..."></textarea>
+                        </div>
+
+                        <button type="button" class="w-full bg-brand-black text-brand-beige py-4 rounded-full font-bold uppercase tracking-widest text-xs hover:bg-brand-accent hover:text-brand-black transition-all hoverable mt-4 shadow-lg group">
+                            Érdeklődés küldése
+                            <i data-lucide="send" class="inline-block w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-brand-black text-brand-beige py-12 text-center text-xs border-t border-white/10">
+        <p class="opacity-50 mb-4">Kérdésed van? Írj bátran.</p>
+        <a href="mailto:hello@Eszterfit.hu" class="font-display text-2xl hover:text-brand-accent transition-colors">hello@Eszterfit.hu</a>
+        <div class="mt-8 opacity-30 flex flex-col gap-2">
+            <span>&copy; 2024 EszterFit. Minden jog fenntartva.</span>
+            <a href="index.html" class="underline hoverable">Vissza a főoldalra</a>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // Animations Observer
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal-text, .fade-in-up').forEach(el => observer.observe(el));
+
+        // Mobile Menu
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const closeMenuBtn = document.getElementById('close-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        function toggleMenu() { mobileMenu.classList.toggle('translate-x-full'); document.body.classList.toggle('overflow-hidden'); }
+        if(menuBtn) menuBtn.addEventListener('click', toggleMenu);
+        if(closeMenuBtn) closeMenuBtn.addEventListener('click', toggleMenu);
+
+        // Navbar Logic (Modified for dark hero section)
+        const navbar = document.getElementById('navbar');
+        const navLinks = navbar.querySelectorAll('a, button'); // Select links inside navbar
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                // Scrolled State: Light background, Dark Text
+                navbar.classList.add('scrolled');
+                navbar.classList.remove('py-6');
+                
+                // Remove mix-blend-difference when background is present
+                navLinks.forEach(el => {
+                   el.classList.remove('text-white', 'mix-blend-difference');
+                   el.classList.add('text-brand-black');
+                });
+                
+                // Specifically target logo part
+                navbar.querySelector('.text-brand-accent').classList.remove('text-brand-accent');
+                navbar.querySelector('.text-brand-accent').classList.add('text-brand-black');
+
+            } else {
+                // Top State: Transparent background, White Text (with mix-blend)
+                navbar.classList.remove('scrolled');
+                navbar.classList.add('py-6');
+
+                navLinks.forEach(el => {
+                   el.classList.add('text-white', 'mix-blend-difference');
+                   el.classList.remove('text-brand-black');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

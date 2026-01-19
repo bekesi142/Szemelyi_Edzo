@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="hu" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galéria | Békési Eszter</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Syne', 'sans-serif'] },
+                    colors: { 'brand-black': '#1a1a1a', 'brand-dark': '#242424', 'brand-beige': '#e3dfd8', 'brand-accent': '#c7a998' },
+                    backgroundImage: { 'noise': "url('https://grainy-gradients.vercel.app/noise.svg')" }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { overflow-x: hidden; background-color: #e3dfd8; color: #1a1a1a; }
+        
+        .masonry-grid { column-count: 1; column-gap: 1.5rem; }
+        @media (min-width: 640px) { .masonry-grid { column-count: 2; } }
+        @media (min-width: 1024px) { .masonry-grid { column-count: 3; } }
+        .masonry-item { break-inside: avoid; margin-bottom: 1.5rem; position: relative; border-radius: 1rem; overflow: hidden; background: #d6d2cb; transform: translateY(20px); opacity: 0; transition: all 0.8s ease-out; }
+        .masonry-item.visible { transform: translateY(0); opacity: 1; }
+        .masonry-item img, .masonry-item video { width: 100%; height: auto; display: block; transition: transform 0.7s ease; }
+        .masonry-item:hover img, .masonry-item:hover video { transform: scale(1.05); }
+
+        .noise-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E"); pointer-events: none; z-index: 9998; }
+        .glass-nav { background: rgba(227, 223, 216, 0); transition: all 0.4s ease; }
+        .glass-nav.scrolled { background: rgba(227, 223, 216, 0.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding-top: 1rem !important; padding-bottom: 1rem !important; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .fade-in-up { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .fade-in-up.visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-accent selection:text-white">
+
+    <div class="noise-overlay"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-nav py-6" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <a href="index.html" class="text-xl font-display font-bold tracking-tighter hoverable uppercase z-50">
+                Eszter<span class="text-brand-accent">.</span>Fit
+            </a>
+            <div class="hidden md:flex space-x-10 text-xs font-semibold tracking-widest uppercase">
+                <a href="index.html#about" class="hoverable">Rólam</a>
+                <a href="index.html#services" class="hoverable">Edzések</a>
+                <a href="portfolio.html" class="hoverable text-brand-accent">Portfólió</a>
+            </div>
+            <a href="index.html#contact" class="hidden md:inline-block px-5 py-2 border border-brand-black rounded-full text-[10px] uppercase tracking-widest font-bold hover:bg-brand-black hover:text-white transition-colors hoverable">
+                Kapcsolat
+            </a>
+            <button class="md:hidden z-50" id="mobile-menu-btn"><i data-lucide="menu" class="w-6 h-6"></i></button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed inset-0 bg-brand-beige z-40 transform translate-x-full transition-transform duration-500 flex flex-col justify-center items-center space-y-8">
+        <button id="close-menu-btn" class="absolute top-6 right-6 p-2"><i data-lucide="x" class="w-8 h-8"></i></button>
+        <a href="index.html" class="text-3xl font-display font-bold hover:text-brand-accent transition-colors mobile-link">Főoldal</a>
+        <a href="portfolio.html" class="text-3xl font-display font-bold text-brand-accent mobile-link">Portfólió</a>
+    </div>
+
+    <!-- Header -->
+    <header class="pt-32 pb-12 md:pt-40 md:pb-20 px-6 text-center max-w-5xl mx-auto">
+        <p class="fade-in-up text-brand-accent text-xs uppercase tracking-[0.3em] mb-4 font-bold">Galéria & Pillanatok</p>
+        <h1 class="font-display text-4xl md:text-7xl font-bold leading-tight mb-8 text-brand-black fade-in-up" style="transition-delay: 100ms;">
+            AZ EREDMÉNYEK <br> <span class="italic font-light text-gray-500">MAGUKÉRT BESZÉLNEK</span>
+        </h1>
+        <div class="w-24 h-px bg-brand-black mx-auto mb-8 fade-in-up" style="transition-delay: 200ms;"></div>
+    </header>
+
+    <!-- Group Training Section (Visszaállítva) -->
+    <section class="py-12 px-6 bg-white/30 rounded-3xl mx-4 mb-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center gap-4 mb-12 fade-in-up">
+                <h2 class="font-display text-2xl md:text-3xl font-bold">Csoportos Energia</h2>
+                <div class="h-px bg-brand-black flex-grow opacity-20"></div>
+                <span class="text-xs uppercase tracking-widest text-gray-500"></span>
+            </div>
+
+            <!-- Masonry Grid for Groups -->
+            <div class="masonry-grid">
+                <div class="masonry-item group">
+                    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=2070&auto=format&fit=crop" alt="Workout">
+                </div>
+                <div class="masonry-item group">
+                    <video autoplay loop muted playsinline class="w-full h-full object-cover">
+                        <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="masonry-item group">
+                    <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=2070&auto=format&fit=crop" alt="Group Stretch">
+                </div>
+                <div class="masonry-item group">
+                    <div class="relative pt-[120%] bg-black">
+                        <video autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover opacity-80">
+                            <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Personal Training Section (Visszaállítva) -->
+    <section class="py-12 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center gap-4 mb-12 fade-in-up">
+                <span class="text-xs uppercase tracking-widest text-gray-500"></span>
+                <div class="h-px bg-brand-black flex-grow opacity-20"></div>
+                <h2 class="font-display text-2xl md:text-3xl font-bold">Személyi Edzés</h2>
+            </div>
+
+            <!-- Masonry Grid for Personal -->
+            <div class="masonry-grid">
+                <div class="masonry-item group">
+                    <img src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?q=80&w=2070&auto=format&fit=crop" alt="Personal Training">
+                </div>
+                <div class="masonry-item group">
+                    <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=2070&auto=format&fit=crop" alt="Gym">
+                </div>
+                <div class="masonry-item group">
+                    <img src="https://images.unsplash.com/photo-1594737625785-a6cbdabd333c?q=80&w=2070&auto=format&fit=crop" alt="Motivation">
+                </div>
+                <div class="masonry-item group">
+                    <img src="https://images.unsplash.com/photo-1549576490-b0b4831ef60a?q=80&w=2070&auto=format&fit=crop" alt="Yoga">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-brand-black text-brand-beige py-12 text-center text-xs border-t border-white/10 mt-12">
+        <p class="opacity-50 mb-4">Lépj kapcsolatba velem egy próbaedzésért</p>
+        <a href="index.html#contact" class="font-display text-2xl hover:text-brand-accent transition-colors">hello@Eszterfit.hu</a>
+        <div class="mt-8 opacity-30">&copy; 2024 EszterFit Portfolio</div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+        
+        // Observer
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.fade-in-up, .masonry-item').forEach(el => observer.observe(el));
+
+        // Mobile Menu
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const closeMenuBtn = document.getElementById('close-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        function toggleMenu() { mobileMenu.classList.toggle('translate-x-full'); document.body.classList.toggle('overflow-hidden'); }
+        if(menuBtn) menuBtn.addEventListener('click', toggleMenu);
+        if(closeMenuBtn) closeMenuBtn.addEventListener('click', toggleMenu);
+
+        // Navbar Fixed
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) { navbar.classList.add('scrolled'); navbar.classList.remove('py-6'); }
+            else { navbar.classList.remove('scrolled'); navbar.classList.add('py-6'); }
+        });
+    </script>
+</body>
+</html>
